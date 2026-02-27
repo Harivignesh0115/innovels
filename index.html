@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work Tracker · Multi-User with Admin Control</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: #e6f2ff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .page {
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        /* ---------- LOGIN CARD ---------- */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+        }
+        .login-card {
+            background: white;
+            padding: 2.5rem 2rem;
+            border-radius: 28px;
+            box-shadow: 0 20px 35px -8px rgba(0, 40, 80, 0.25);
+            width: 100%;
+            max-width: 440px;
+        }
+        .login-card h2 {
+            font-size: 2rem;
+            font-weight: 500;
+            color: #1a3e60;
+            margin-bottom: 1.8rem;
+            text-align: center;
+        }
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+        .input-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #2c4b6b;
+            margin-bottom: 0.4rem;
+            margin-left: 0.3rem;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            font-size: 1rem;
+            border: 1.5px solid #d9e6f2;
+            border-radius: 60px;
+            outline: none;
+            background: #f9fcff;
+        }
+        .input-group input:focus {
+            border-color: #4a90e2;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(74,144,226,0.15);
+        }
+        .login-btn {
+            background: #2b6eb0;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 0.9rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 60px;
+            margin: 0.5rem 0 1rem;
+            cursor: pointer;
+            box-shadow: 0 8px 16px -5px #2b6eb070;
+            transition: background 0.15s;
+        }
+        .login-btn:hover {
+            background: #1e4f82;
+        }
+        .role-hint {
+            font-size: 0.9rem;
+            color: #3f688b;
+            background: #ecf5fc;
+            padding: 0.7rem 1rem;
+            border-radius: 40px;
+            text-align: center;
+        }
+        .role-hint span { font-weight: 600; }
+
+        /* ---------- DASHBOARD (hidden by default) ---------- */
+        .dashboard {
+            display: none;
+        }
+        .dash-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            padding: 0.8rem 2rem;
+            border-radius: 60px;
+            margin-bottom: 2rem;
+            box-shadow: 0 6px 14px rgba(0,30,60,0.08);
+            flex-wrap: wrap;
+        }
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .title-group h1 {
+            font-size: 1.9rem;
+            font-weight: 500;
+            color: #103450;
+        }
+        .role-badge {
+            background: #d4e3fd;
+            padding: 0.3rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #113a5e;
+        }
+        .logout-btn {
+            background: #2b6eb0;
+            border: none;
+            color: white;
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 0.5rem 1.8rem;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+        .logout-btn:hover {
+            background: #1b4a7a;
+        }
+
+        /* ----- ADMIN PANEL (create user & user list) – visible only to admin ----- */
+        .admin-panel {
+            background: white;
+            border-radius: 32px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 15px 30px -10px rgba(0,55,100,0.15);
+        }
+        .admin-panel h3 {
+            color: #18435c;
+            font-weight: 500;
+            margin-bottom: 1.2rem;
+            font-size: 1.4rem;
+        }
+        .create-user-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 1rem 2rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid #e0ecf9;
+        }
+        .create-field {
+            flex: 1 0 180px;
+        }
+        .create-field label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #2f5577;
+            margin-bottom: 0.2rem;
+        }
+        .create-field input {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border: 1.5px solid #c9dcf0;
+            border-radius: 30px;
+            background: #fafdff;
+        }
+        .create-field input:focus {
+            border-color: #2b6eb0;
+            outline: none;
+        }
+        .create-btn {
+            background: #1f8b6c;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.7rem 2rem;
+            border-radius: 40px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px #1f8b6c90;
+            min-width: 160px;
+        }
+        .create-btn:hover {
+            background: #166f54;
+        }
+
+        /* User list for admin */
+        .user-list-container {
+            margin-top: 1rem;
+        }
+        .user-list-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1e4f6e;
+            margin-bottom: 1rem;
+        }
+        .user-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .user-card {
+            background: #f0f8ff;
+            border-radius: 40px;
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 4px 8px rgba(0,30,60,0.08);
+            border: 2px solid transparent;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .user-card:hover {
+            background: #e1effa;
+            transform: translateY(-2px);
+        }
+        .user-card.selected {
+            border-color: #2b6eb0;
+            background: #d4e6fd;
+            box-shadow: 0 6px 12px rgba(43,110,176,0.15);
+        }
+        .user-card .user-name {
+            font-weight: 600;
+            color: #1a3e5c;
+            font-size: 1.1rem;
+        }
+        .user-card .entry-count {
+            background: #2b6eb0;
+            color: white;
+            border-radius: 30px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .delete-user-btn {
+            background: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 0.3rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 0.5rem;
+            transition: background 0.15s;
+        }
+        .delete-user-btn:hover {
+            background: #cc0000;
+        }
+        .no-users {
+            color: #7f9fbf;
+            font-style: italic;
+            padding: 1rem;
+        }
+
+        /* ----- ADD ENTRY FORM (visible to ALL users) ----- */
+        .form-panel {
+            background: white;
+            border-radius: 32px;
+            padding: 1.8rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 15px 30px -10px rgba(0,55,100,0.15);
+        }
+        .entry-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 1rem 1.5rem;
+        }
+        .field {
+            flex: 1 0 130px;
+        }
+        .field label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #3e6282;
+            margin-bottom: 0.2rem;
+        }
+        .field input {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border: 1.5px solid #d1e1f0;
+            border-radius: 30px;
+            background: #f9fcff;
+        }
+        .field input:focus {
+            border-color: #2b6eb0;
+            outline: none;
+        }
+        .add-btn {
+            background: #2b6eb0;
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 0.7rem 2rem;
+            border-radius: 40px;
+            cursor: pointer;
+            box-shadow: 0 6px 12px #2b6eb0a0;
+            min-width: 150px;
+        }
+        .add-btn:hover {
+            background: #1f5390;
+        }
+
+        /* viewing context indicator */
+        .viewing-context {
+            background: #e3f0fa;
+            border-radius: 40px;
+            padding: 0.5rem 1.5rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+            font-weight: 500;
+            color: #1d5983;
+        }
+        .back-to-my-data {
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 0.4rem 1.2rem;
+            margin-left: 1rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .back-to-my-data:hover {
+            background: #5a6268;
+        }
+
+        /* ----- TABLE ----- */
+        .table-wrapper {
+            background: white;
+            border-radius: 28px;
+            padding: 0.2rem;
+            box-shadow: 0 20px 35px -10px #1f4b7a30;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 28px;
+            min-width: 800px;
+        }
+        th {
+            background: #f0f7ff;
+            color: #113955;
+            font-weight: 600;
+            padding: 1rem 0.6rem;
+            text-align: left;
+        }
+        td {
+            padding: 1rem 0.6rem;
+            border-bottom: 1px solid #cbdae9;
+        }
+        .action-btns {
+            display: flex;
+            gap: 0.6rem;
+        }
+        .edit-btn, .del-btn {
+            border: none;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .edit-btn {
+            background: #ffe8c7;
+            color: #8a6100;
+        }
+        .edit-btn:hover {
+            background: #ffd99b;
+        }
+        .del-btn {
+            background: #ffe2dd;
+            color: #b13b2d;
+        }
+        .del-btn:hover {
+            background: #ffc7be;
+        }
+        .del-btn-disabled {
+            background: #e9e9e9;
+            color: #999;
+            cursor: not-allowed;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        .role-note {
+            margin-top: 1rem;
+            font-style: italic;
+            color: #4679a3;
+            padding: 0.5rem 1rem;
+            background: #ebf3fa;
+            border-radius: 40px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="page" id="appRoot">
+        <!-- LOGIN VIEW -->
+        <div id="loginView" class="login-container">
+            <div class="login-card">
+                <h2>⌘ work tracker</h2>
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="loginUsername" placeholder="e.g. admin or hari" autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••">
+                </div>
+                <button class="login-btn" id="loginBtn">Login</button>
+                <div class="role-hint">
+                    <span>admin:</span> admin / admin123<br>
+                    <span>users:</span> created by admin (hari, vijay, etc.)
+                </div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD VIEW (hidden initially) -->
+        <div id="dashboardView" class="dashboard">
+            <div class="dash-header">
+                <div class="title-group">
+                    <h1>📋 User Work Tracker</h1>
+                    <span class="role-badge" id="roleBadge">admin</span>
+                    <button id="backToMyDataBtn" class="back-to-my-data" style="display: none;">← Back to my data</button>
+                </div>
+                <button class="logout-btn" id="logoutBtn">Logout</button>
+            </div>
+
+            <!-- ADMIN PANEL: create user & user list (visible only to admin) -->
+            <div id="adminPanel" class="admin-panel" style="display: none;">
+                <h3>👥 User Management (Admin)</h3>
+                
+                <!-- Create new user -->
+                <div class="create-user-form">
+                    <div class="create-field">
+                        <label>New username</label>
+                        <input type="text" id="newUsername" placeholder="e.g. hari">
+                    </div>
+                    <div class="create-field">
+                        <label>Password</label>
+                        <input type="text" id="newPassword" placeholder="••••••">
+                    </div>
+                    <button class="create-btn" id="createUserBtn">Create account</button>
+                </div>
+
+                <!-- User list with entry counts and delete option -->
+                <div class="user-list-container">
+                    <div class="user-list-title">📊 Select user to view their data:</div>
+                    <div id="userCardsContainer" class="user-cards">
+                        <!-- User cards will be dynamically inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ADD ENTRY FORM (visible to ALL users when viewing their own data) -->
+            <div class="form-panel" id="addFormPanel">
+                <div class="entry-form">
+                    <div class="field">
+                        <label>Day No</label>
+                        <input type="number" id="dayNo" min="1">
+                    </div>
+                    <div class="field">
+                        <label>Date</label>
+                        <input type="date" id="dateInput">
+                    </div>
+                    <div class="field">
+                        <label>Topic</label>
+                        <input type="text" id="topic" placeholder="meeting">
+                    </div>
+                    <div class="field">
+                        <label>In Time</label>
+                        <input type="time" id="inTime">
+                    </div>
+                    <div class="field">
+                        <label>Out Time</label>
+                        <input type="time" id="outTime">
+                    </div>
+                    <button class="add-btn" id="addEntryBtn">➕ Add Entry</button>
+                </div>
+            </div>
+
+            <!-- Viewing context indicator -->
+            <div id="viewingContext" class="viewing-context"></div>
+
+            <!-- DATA TABLE -->
+            <div class="table-wrapper">
+                <table id="userTable">
+                    <thead>
+                        <tr>
+                            <th>Day No</th>
+                            <th>Date</th>
+                            <th>Topic</th>
+                            <th>In Time</th>
+                            <th>Out Time</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- rows inserted dynamically -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="userMessage" class="role-note"></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // -------------------- STORAGE KEYS --------------------
+            const USERS_DB_KEY = 'tracker_users_role';      // stores { "admin": "admin123", "hari": "pass" }
+            const CURRENT_USER_KEY = 'tracker_currentUser';
+            const DATA_PREFIX = 'data_';
+            const ADMIN_USERNAME = 'admin';                 // fixed admin
+
+            // ---------- helpers ----------
+            function getUsers() {
+                let stored = localStorage.getItem(USERS_DB_KEY);
+                if (stored) {
+                    try { return JSON.parse(stored); } catch { return {}; }
+                }
+                // default: only admin exists
+                return { "admin": "admin123" };
+            }
+            function saveUsers(usersObj) {
+                localStorage.setItem(USERS_DB_KEY, JSON.stringify(usersObj));
+            }
+
+            function getCurrentUser() {
+                return localStorage.getItem(CURRENT_USER_KEY);
+            }
+            function setCurrentUser(username) {
+                if (username) localStorage.setItem(CURRENT_USER_KEY, username);
+                else localStorage.removeItem(CURRENT_USER_KEY);
+            }
+
+            // user data table operations
+            function getUserData(username) {
+                if (!username) return [];
+                let key = DATA_PREFIX + username;
+                let raw = localStorage.getItem(key);
+                if (raw) {
+                    try { return JSON.parse(raw); } catch { return []; }
+                }
+                return [];
+            }
+            function saveUserData(username, dataArray) {
+                if (!username) return;
+                let key = DATA_PREFIX + username;
+                localStorage.setItem(key, JSON.stringify(dataArray));
+            }
+
+            // delete user completely
+            function deleteUser(username) {
+                if (username === ADMIN_USERNAME) return false; // cannot delete admin
+                
+                // Remove user from users object
+                let users = getUsers();
+                if (users.hasOwnProperty(username)) {
+                    delete users[username];
+                    saveUsers(users);
+                }
+                
+                // Remove user's data
+                let key = DATA_PREFIX + username;
+                localStorage.removeItem(key);
+                
+                return true;
+            }
+
+            // ---------- state ----------
+            let currentEditingId = null;          // edit mode: row id being edited
+            let dataCache = [];                    // current displayed rows
+            let currentUser = null;                // logged in user
+            let viewingUser = null;                 // whose data we're viewing (for admin)
+            let isAdmin = false;
+
+            // DOM elements
+            const loginView = document.getElementById('loginView');
+            const dashView = document.getElementById('dashboardView');
+            const loginUsername = document.getElementById('loginUsername');
+            const loginPassword = document.getElementById('loginPassword');
+            const loginBtn = document.getElementById('loginBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const tableBody = document.getElementById('tableBody');
+            const addBtn = document.getElementById('addEntryBtn');
+            const roleBadge = document.getElementById('roleBadge');
+            const adminPanel = document.getElementById('adminPanel');
+            const userMessage = document.getElementById('userMessage');
+            const viewingContext = document.getElementById('viewingContext');
+            const backToMyDataBtn = document.getElementById('backToMyDataBtn');
+            const userCardsContainer = document.getElementById('userCardsContainer');
+            const addFormPanel = document.getElementById('addFormPanel');
+
+            // admin create user inputs
+            const newUsername = document.getElementById('newUsername');
+            const newPassword = document.getElementById('newPassword');
+            const createUserBtn = document.getElementById('createUserBtn');
+
+            // form inputs
+            const dayNoInp = document.getElementById('dayNo');
+            const dateInp = document.getElementById('dateInput');
+            const topicInp = document.getElementById('topic');
+            const inTimeInp = document.getElementById('inTime');
+            const outTimeInp = document.getElementById('outTime');
+
+            // Set today as default date
+            const today = new Date().toISOString().split('T')[0];
+            dateInp.value = today;
+
+            // ----- escape html -----
+            function escapeHtml(str) {
+                if (str == null) return '';
+                return String(str).replace(/[&<>"]/g, function(m) {
+                    if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; if (m === '"') return '&quot;';
+                    return m;
+                });
+            }
+
+            // ----- render user cards for admin -----
+            function renderUserCards() {
+                if (!isAdmin) return;
+                
+                let users = getUsers();
+                let userList = Object.keys(users).filter(u => u !== ADMIN_USERNAME);
+                
+                if (userList.length === 0) {
+                    userCardsContainer.innerHTML = '<div class="no-users">No users created yet. Use the form above to create users.</div>';
+                    return;
+                }
+                
+                let html = '';
+                userList.forEach(username => {
+                    let userData = getUserData(username);
+                    let entryCount = userData.length;
+                    let selectedClass = (viewingUser === username) ? 'selected' : '';
+                    
+                    html += `
+                        <div class="user-card ${selectedClass}" onclick="window.selectUser('${username}')">
+                            <span class="user-name">${escapeHtml(username)}</span>
+                            <span class="entry-count">${entryCount} entries</span>
+                            <button class="delete-user-btn" onclick="window.deleteUserAccount('${username}', event)">Delete</button>
+                        </div>
+                    `;
+                });
+                
+                userCardsContainer.innerHTML = html;
+            }
+
+            // ----- render table based on dataCache and role -----
+            function renderTable() {
+                if (!tableBody) return;
+                
+                let html = '';
+                for (let row of dataCache) {
+                    html += `<tr data-id="${escapeHtml(row.id)}">
+                        <td>${escapeHtml(row.dayNo)}</td>
+                        <td>${escapeHtml(row.date)}</td>
+                        <td>${escapeHtml(row.topic)}</td>
+                        <td>${escapeHtml(row.inTime)}</td>
+                        <td>${escapeHtml(row.outTime)}</td>
+                        <td class="action-btns">`;
+
+                    // EDIT button: visible to users viewing their own data OR admin viewing any data
+                    if ((!isAdmin && viewingUser === currentUser) || (isAdmin && viewingUser)) {
+                        html += `<button class="edit-btn" onclick="window.editRow('${escapeHtml(row.id)}')">Edit</button>`;
+                    } else {
+                        html += `<button class="edit-btn del-btn-disabled" disabled>Edit</button>`;
+                    }
+
+                    // DELETE button: ONLY admin (when viewing any user's data)
+                    if (isAdmin && viewingUser) {
+                        html += `<button class="del-btn" onclick="window.deleteRow('${escapeHtml(row.id)}')">Delete</button>`;
+                    } else {
+                        html += `<button class="del-btn del-btn-disabled" disabled title="Only admin can delete">Delete</button>`;
+                    }
+
+                    html += `</td></tr>`;
+                }
+                
+                if (dataCache.length === 0) {
+                    let message = viewingUser ? 
+                        `No entries for ${viewingUser}.` : 
+                        'No entries yet. Use the form above to add your first entry.';
+                    tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:2rem;">📭 ${message}</td></tr>`;
+                } else {
+                    tableBody.innerHTML = html;
+                }
+
+                // Update context message
+                if (isAdmin && viewingUser && viewingUser !== currentUser) {
+                    viewingContext.innerText = `👁️ Viewing data for: ${viewingUser}`;
+                    backToMyDataBtn.style.display = 'inline-block';
+                    addFormPanel.style.display = 'none'; // Hide add form when viewing other users
+                } else {
+                    viewingContext.innerText = isAdmin ? '👑 Admin: viewing your data' : '';
+                    backToMyDataBtn.style.display = 'none';
+                    addFormPanel.style.display = 'block'; // Show add form for own data
+                }
+
+                // Update role message
+                if (!isAdmin && currentUser) {
+                    userMessage.innerText = '🔹 You can add and edit your entries. Only admin can delete entries.';
+                } else if (isAdmin && viewingUser && viewingUser !== currentUser) {
+                    userMessage.innerText = `🔹 Viewing ${viewingUser}'s data. You can delete entries, but cannot add.`;
+                } else if (isAdmin) {
+                    userMessage.innerText = '🔹 Admin: you have full access to your own data. Click on any user to view/manage their data.';
+                }
+                
+                // Refresh user cards if admin
+                if (isAdmin) renderUserCards();
+            }
+
+            // load specific user's data
+            function loadUserData(username) {
+                if (!username) return;
+                let arr = getUserData(username);
+                arr = arr.map(item => ({ ...item, id: item.id || crypto.randomUUID?.() || 'row-' + Date.now() + '-' + Math.random() }));
+                dataCache = arr;
+                viewingUser = username;
+                renderTable();
+            }
+
+            // load current user's own data
+            function loadMyData() {
+                if (!currentUser) return;
+                loadUserData(currentUser);
+            }
+
+            // reset form (clear, exit edit mode)
+            function resetForm() {
+                dayNoInp.value = '';
+                dateInp.value = today;
+                topicInp.value = '';
+                inTimeInp.value = '';
+                outTimeInp.value = '';
+                currentEditingId = null;
+                addBtn.innerText = '➕ Add Entry';
+            }
+
+            // ---------- LOGIN ----------
+            loginBtn.addEventListener('click', function() {
+                let username = loginUsername.value.trim();
+                let password = loginPassword.value.trim();
+
+                if (!username || !password) {
+                    alert('Enter username and password');
+                    return;
+                }
+
+                let users = getUsers();
+
+                // if user exists but password wrong
+                if (users.hasOwnProperty(username) && users[username] !== password) {
+                    alert('Invalid password');
+                    return;
+                }
+
+                // if user does NOT exist → only admin can create users via admin panel, so block login
+                if (!users.hasOwnProperty(username)) {
+                    alert('User does not exist. Only admin can create new accounts.');
+                    return;
+                }
+
+                // success
+                currentUser = username;
+                isAdmin = (username === ADMIN_USERNAME);
+                viewingUser = username; // start by viewing own data
+                setCurrentUser(username);
+                loadUserData(username);
+
+                // update UI based on role
+                roleBadge.innerText = isAdmin ? 'admin' : 'regular user';
+                adminPanel.style.display = isAdmin ? 'block' : 'none';
+
+                // switch view
+                loginView.style.display = 'none';
+                dashView.style.display = 'block';
+                resetForm();
+                
+                if (isAdmin) renderUserCards();
+            });
+
+            // ---------- LOGOUT ----------
+            logoutBtn.addEventListener('click', function() {
+                setCurrentUser(null);
+                currentUser = null;
+                isAdmin = false;
+                viewingUser = null;
+                dataCache = [];
+                currentEditingId = null;
+                loginView.style.display = 'flex';
+                dashView.style.display = 'none';
+                loginUsername.value = '';
+                loginPassword.value = '';
+            });
+
+            // ---------- ADMIN: CREATE NEW USER ----------
+            createUserBtn.addEventListener('click', function() {
+                if (!isAdmin) {
+                    alert('Only admin can create users');
+                    return;
+                }
+                let newUser = newUsername.value.trim();
+                let newPass = newPassword.value.trim();
+                if (!newUser || !newPass) {
+                    alert('Enter both username and password');
+                    return;
+                }
+                let users = getUsers();
+                if (users.hasOwnProperty(newUser)) {
+                    alert('Username already exists');
+                    return;
+                }
+                users[newUser] = newPass;
+                saveUsers(users);
+                alert(`User ${newUser} created successfully.`);
+                newUsername.value = '';
+                newPassword.value = '';
+                renderUserCards();
+            });
+
+            // ---------- ADMIN: SELECT USER TO VIEW ----------
+            window.selectUser = function(username) {
+                if (!isAdmin) return;
+                loadUserData(username);
+            };
+
+            // ---------- ADMIN: DELETE USER ACCOUNT ----------
+            window.deleteUserAccount = function(username, event) {
+                event.stopPropagation(); // Prevent card selection
+                
+                if (!isAdmin) return;
+                if (username === ADMIN_USERNAME) {
+                    alert('Cannot delete admin account');
+                    return;
+                }
+                
+                if (!confirm(`Are you sure you want to delete user "${username}"? They will no longer be able to login.`)) return;
+                
+                if (deleteUser(username)) {
+                    alert(`User ${username} deleted successfully.`);
+                    
+                    // If we were viewing this user, switch back to admin's own data
+                    if (viewingUser === username) {
+                        loadMyData();
+                    }
+                    
+                    renderUserCards();
+                }
+            };
+
+            // ---------- BACK TO MY DATA (for admin) ----------
+            backToMyDataBtn.addEventListener('click', function() {
+                if (!isAdmin) return;
+                loadMyData();
+            });
+
+            // ---------- ADD / UPDATE ENTRY (users can add/edit their own data) ----------
+            addBtn.addEventListener('click', function() {
+                if (!currentUser) return;
+                
+                // Only allow adding when viewing own data
+                if (viewingUser !== currentUser) {
+                    alert('You can only add entries to your own data.');
+                    return;
+                }
+
+                let dayNo = dayNoInp.value.trim();
+                let date = dateInp.value.trim();
+                let topic = topicInp.value.trim();
+                let inTime = inTimeInp.value.trim();
+                let outTime = outTimeInp.value.trim();
+
+                if (!dayNo || !date || !topic || !inTime || !outTime) {
+                    alert('Please fill all fields');
+                    return;
+                }
+
+                if (currentEditingId) {
+                    // update existing row
+                    dataCache = dataCache.map(item => {
+                        if (item.id === currentEditingId) {
+                            return { ...item, dayNo, date, topic, inTime, outTime, id: item.id };
+                        }
+                        return item;
+                    });
+                } else {
+                    // new entry
+                    let newEntry = {
+                        id: crypto.randomUUID ? crypto.randomUUID() : 'row-' + Date.now() + '-' + Math.random(),
+                        dayNo, date, topic, inTime, outTime
+                    };
+                    dataCache.push(newEntry);
+                }
+
+                saveUserData(viewingUser, dataCache);
+                renderTable();
+                resetForm();
+            });
+
+            // ---------- EDIT (users can edit their own data, admin can edit any viewed data) ----------
+            window.editRow = function(rowId) {
+                if (!currentUser) return;
+                
+                // Allow edit if: viewing own data OR (admin viewing any data)
+                if (viewingUser !== currentUser && !isAdmin) {
+                    alert('You can only edit your own entries.');
+                    return;
+                }
+                
+                let row = dataCache.find(r => r.id === rowId);
+                if (!row) return;
+
+                // load values into form
+                dayNoInp.value = row.dayNo || '';
+                dateInp.value = row.date || '';
+                topicInp.value = row.topic || '';
+                inTimeInp.value = row.inTime || '';
+                outTimeInp.value = row.outTime || '';
+
+                currentEditingId = rowId;
+                addBtn.innerText = '✏️ Update Entry';
+            };
+
+            // ---------- DELETE (only admin, and only when viewing a user's data) ----------
+            window.deleteRow = function(rowId) {
+                if (!currentUser) return;
+                if (!isAdmin) {
+                    alert('Only admin can delete entries.');
+                    return;
+                }
+                if (!viewingUser) return;
+                
+                if (!confirm('Delete this entry?')) return;
+                
+                dataCache = dataCache.filter(r => r.id !== rowId);
+                saveUserData(viewingUser, dataCache);
+                if (currentEditingId === rowId) resetForm();
+                renderTable();
+            };
+
+            // ---------- session restore ----------
+            function restoreSession() {
+                let user = getCurrentUser();
+                if (user) {
+                    let users = getUsers();
+                    if (users.hasOwnProperty(user)) {
+                        currentUser = user;
+                        isAdmin = (user === ADMIN_USERNAME);
+                        viewingUser = user;
+                        loadUserData(user);
+                        roleBadge.innerText = isAdmin ? 'admin' : 'regular user';
+                        adminPanel.style.display = isAdmin ? 'block' : 'none';
+                        loginView.style.display = 'none';
+                        dashView.style.display = 'block';
+                        resetForm();
+                        if (isAdmin) renderUserCards();
+                        return;
+                    } else {
+                        setCurrentUser(null);
+                    }
+                }
+                loginView.style.display = 'flex';
+                dashView.style.display = 'none';
+            }
+            restoreSession();
+
+            // expose functions globally
+            window.editRow = window.editRow;
+            window.deleteRow = window.deleteRow;
+            window.selectUser = window.selectUser;
+            window.deleteUserAccount = window.deleteUserAccount;
+        })();
+    </script>
+</body>
+</html>
